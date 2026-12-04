@@ -33,7 +33,7 @@ Open `http://localhost:8000`. Everything except **Run AI analysis** works locall
 ## The Detect section (upload → box defects)
 
 - The uploaded image never leaves the browser. It is decoded to a canvas, downsampled into cells, and each cell's temperature is estimated by inverting the ironbow palette.
-- Cells colder than the frame median beyond the sensitivity threshold are flood-filled into connected regions. Each region becomes a YOLO-style labelled box: 渗漏 / 裂缝管涌 / 疑似渗漏 / 环境噪声.
+- Cells colder than the frame median beyond the sensitivity threshold are flood-filled into connected regions. Each region becomes a YOLO-style labelled box: Suspected seepage / Crack / piping / Possible moisture / Environmental.
 - `Export JSON` downloads the raw findings with normalised box coordinates and the palette-derived disclaimer.
 - `Use detected regions ↗` in the intelligence section copies these findings into the question box so the LLM can reason over your own image.
 - This is a transparent heuristic, **not** a trained YOLO model and **not** raw radiometric data. Findings require engineer verification.
