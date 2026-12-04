@@ -10,7 +10,7 @@ import { createImageProbe } from './ui/image-probe.js';
 import { createPixelTemperature } from './core/pixel-temperature.js';
 import { detectColdRegions } from './core/cold-region-detector.js';
 import { createDetectStudio } from './ui/detect-studio.js';
-import { createReportRunner } from './ai/report.js?v=20261204g';
+import { createReportRunner } from './ai/report.js?v=20261204i';
 
 const $ = (id) => document.getElementById(id);
 const silent = { play() {} };
