@@ -98,11 +98,11 @@ export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalie
       return 'Vercel timed out while calling DeepSeek. The AI request was received, but the model response was too slow. Please try again or shorten your question.';
     }
     if (/failed to fetch|networkerror|load failed/i.test(detail)) {
-      return `The browser could not reach the analysis endpoint (${endpoints[0]}). This is a network/DNS issue between your browser and Vercel — not an upload requirement. Try opening https://thermosight.vercel.app in a new tab or switching networks.`;
+      return `The browser could not reach the AI service (${endpoints[0]}). Check your network, or open the Vercel service URL in a new tab. No image upload is required for this call.`;
     }
     if (status === 405 || (onStaticHost && apiUrlHintIsRelative())) {
-    return 'This is a static preview — it cannot run the AI function (HTTP 405). Open the Vercel deployment URL, or set window.THERMO_API_URL to your Vercel /api/report URL. See README → Deploy.';
-  }
+      return 'The static page is missing the AI service URL. Set window.THERMO_API_URL to the Vercel /api/report endpoint. See README → Deploy.';
+    }
     if (status === 503 || /DEEPSEEK_API_KEY is not configured/i.test(detail)) {
       return 'DEEPSEEK_API_KEY is not set in Vercel. Add it under Project → Settings → Environment Variables, then redeploy.';
     }
@@ -110,6 +110,7 @@ export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalie
       return `DeepSeek rejected the request (${detail}). Check the API key and its balance at platform.deepseek.com.`;
     }
     return `Live analysis failed: ${detail}. See README → Deploy for the endpoint setup.`;
+  }
 
   function apiUrlHintIsRelative() {
     const configured = window.THERMO_API_URL;

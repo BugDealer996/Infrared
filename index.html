@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261204c">
+<link rel="stylesheet" href="styles.css?v=20261204p">
 </head>
 <body>
 
@@ -253,16 +253,13 @@
 </footer>
 
 <script>
-  // GitHub Pages is static: point the AI button at the Vercel function.
-  // On Vercel itself we keep the same-origin default (/api/report).
+  // One AI service: the Vercel project "thermosight-ai".
+  // GitHub Pages hosts only the static frontend; the browser calls this one endpoint.
   if (location.hostname.endsWith('github.io') || location.protocol === 'file:') {
     window.THERMO_API_URL = 'https://thermosight-ai.vercel.app/api/report';
-    window.THERMO_API_URLS = [
-      'https://thermosight-ai.vercel.app/api/report',
-      'https://thermosight-ai-zihan-wang-personal-work.vercel.app/api/report'
-    ];
+    window.THERMO_API_URLS = [window.THERMO_API_URL];
   }
 </script>
-<script type="module" src="js/main.js?v=20261204m"></script>
+<script type="module" src="js/main.js?v=20261204p"></script>
 </body>
 </html>
