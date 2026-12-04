@@ -283,13 +283,14 @@
   // GitHub Pages is static: point the AI button at the Vercel function.
   // On Vercel itself we keep the same-origin default (/api/report).
   if (location.hostname.endsWith('github.io') || location.protocol === 'file:') {
-    window.THERMO_API_URL = 'https://thermosight.vercel.app/api/report';
+    window.THERMO_API_URL = 'https://ai-twin-proxy.vercel.app/api/report';
     window.THERMO_API_URLS = [
+      'https://ai-twin-proxy.vercel.app/api/report',
       'https://thermosight.vercel.app/api/report',
       'https://thermosight-zihan-wang-personal-work.vercel.app/api/report'
     ];
   }
 </script>
-<script type="module" src="js/main.js?v=20261204g"></script>
+<script type="module" src="js/main.js?v=20261204i"></script>
 </body>
 </html>
