@@ -45,20 +45,17 @@
     </div>
     <div class="hero-visual reveal">
       <div class="frame-card">
-        <div class="frame-image">
+        <div class="frame-image" id="heroStage">
           <img src="public/images/thermal-original.webp" alt="Thermal image of a dam slope showing a cool seepage band">
-          <span class="frame-badge"><i></i> THERMAL · LIVE FRAME</span>
-          <button class="hotspot" id="heroHotspot" aria-label="Inspect anomaly"><span></span><b>A1</b></button>
-          <div class="hero-probe" id="heroProbe" hidden><span>18.6 °C</span><small>−4.2 °C vs baseline</small></div>
+          <div class="crosshair" id="heroCrosshair" aria-hidden="true"><i></i></div>
+          <div class="readout" id="heroReadout" aria-hidden="true"><b>--.- °C</b><small>PALETTE-DERIVED</small></div>
         </div>
         <div class="frame-caption">
-          <span class="cap-tag">ANOMALY 01</span>
-          <span class="cap-text">Cool zone detected against reservoir baseline</span>
-          <span class="cap-arrow">↗</span>
+          <span class="cap-tag">CLICK TO PROBE</span>
+          <span class="cap-text">Read the temperature at any pixel</span>
+          <span class="cap-arrow">⌖</span>
         </div>
       </div>
-      <div class="float-chip float-chip-a">PER-PIXEL °C</div>
-      <div class="float-chip float-chip-b">WGS84 → GCJ-02</div>
     </div>
   </section>
 
@@ -87,7 +84,7 @@
     </div>
     <div class="compare-foot reveal">
       <span><i class="foot-dot"></i> Click anywhere to read the temperature at that pixel</span>
-      <span class="sim-note">temperature readout is simulated from the thermal palette</span>
+      <span class="sim-note">estimated from image palette · not raw radiometric data</span>
     </div>
   </section>
 
@@ -113,11 +110,13 @@
       <p>Three candidate zones. Click one to inspect its thermal signature, then send the coordinate straight to the map app on your phone.</p>
     </div>
     <div class="locate-grid">
-      <div class="locate-canvas reveal">
+      <div class="locate-canvas reveal" id="locateStage">
         <img src="public/images/thermal-original.webp" alt="Thermal frame with anomaly markers">
         <button class="marker" style="left:27%;top:48%" data-id="A1" aria-label="Anomaly A1"><span></span><b>A1</b></button>
         <button class="marker" style="left:62%;top:63%" data-id="A2" aria-label="Anomaly A2"><span></span><b>A2</b></button>
         <button class="marker marker-soft" style="left:79%;top:32%" data-id="A3" aria-label="Anomaly A3"><span></span><b>A3</b></button>
+        <div class="crosshair" id="locateCrosshair" aria-hidden="true"><i></i></div>
+        <div class="readout" id="locateReadout" aria-hidden="true"><b>--.- °C</b><small>PALETTE-DERIVED</small></div>
       </div>
       <div class="locate-panel reveal">
         <div id="locateEmpty" class="locate-empty">

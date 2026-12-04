@@ -1,17 +1,17 @@
 /**
  * Composition root. Owns no business logic — wires independent modules to the DOM.
  */
-import temperatureGrid from './data/temperature-grid.js';
-import { createTemperatureField } from './core/temperature.js';
 import { anomalies, sampleReport } from './data/anomalies.js';
 import { mapLinks } from './core/geo.js';
 import { createCompareSlider } from './ui/compare.js';
 import { createProbe } from './ui/probe.js';
 import { createInspector } from './ui/inspector.js';
+import { createImageProbe } from './ui/image-probe.js';
+import { createPixelTemperature } from './core/pixel-temperature.js';
 import { createReportRunner } from './ai/report.js';
 
 const $ = (id) => document.getElementById(id);
-const field = createTemperatureField(temperatureGrid);
+const silent = { play() {} };
 
 /* ---- Scroll reveal ---- */
 function initReveal() {
@@ -29,39 +29,60 @@ function initReveal() {
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   items.forEach((el) => observer.observe(el));
+
+  // Guarantee visibility if the observer never fires (e.g. file:// or reduced motion).
+  setTimeout(() => items.forEach((el) => el.classList.add('in')), 1200);
 }
 
-/* ---- Hero hotspot ---- */
-function initHero() {
-  const hotspot = $('heroHotspot');
-  const probe = $('heroProbe');
-  if (!hotspot || !probe) return;
-  const toggle = () => {
-    const open = probe.hidden;
-    probe.hidden = !open;
-    hotspot.classList.toggle('active', open);
-  };
-  hotspot.addEventListener('click', toggle);
-}
+/* ---- Pixel probe: real image pixels, palette-derived temperature ---- */
+function initProbes() {
+  const field = createPixelTemperature('public/images/thermal-original.webp');
 
-/* ---- Compare slider + click-to-probe ---- */
-function initCompare() {
-  const root = $('compare');
-  if (!root) return;
-  createCompareSlider({
-    root,
-    overlay: $('compareOverlay'),
-    divider: $('compareDivider'),
-    handle: $('compareHandle'),
-    sound: { play() {} }
-  });
-  createProbe({
-    stage: root,
-    ring: $('probeRing'),
-    pill: $('probePill'),
+  const hero = $('heroStage');
+  if (hero) createImageProbe({
+    stage: hero,
+    crosshair: $('heroCrosshair'),
+    bubble: $('heroReadout'),
+    valueEl: $('heroReadout').querySelector('b'),
     field,
-    sound: { play() {} }
+    sound: silent
   });
+
+  const locate = $('locateStage');
+  if (locate) createImageProbe({
+    stage: locate,
+    crosshair: $('locateCrosshair'),
+    bubble: $('locateReadout'),
+    valueEl: $('locateReadout').querySelector('b'),
+    field,
+    sound: silent
+  });
+
+  // Compare slider keeps its own probe; share the same pixel-derived field.
+  const root = $('compare');
+  if (root) {
+    createCompareSlider({
+      root,
+      overlay: $('compareOverlay'),
+      divider: $('compareDivider'),
+      handle: $('compareHandle'),
+      sound: silent
+    });
+    const ring = $('probeRing');
+    const pill = $('probePill');
+    root.addEventListener('click', (event) => {
+      if (event.target.closest('.compare-handle')) return;
+      const rect = root.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+      ring.style.left = `${x * 100}%`;
+      ring.style.top = `${y * 100}%`;
+      pill.style.left = `${x * 100}%`;
+      pill.style.top = `${y * 100}%`;
+      pill.textContent = `${field.at(x, y).toFixed(1)} °C`;
+      root.classList.add('probing');
+    });
+  }
 }
 
 /* ---- Anomaly inspector ---- */
@@ -98,7 +119,7 @@ function initReport() {
     anomalies,
     sampleReport,
     consoleApi: { setMode() {} },
-    sound: { play() {} }
+    sound: silent
   });
 }
 
@@ -111,8 +132,7 @@ function initNav() {
 }
 
 initReveal();
-initHero();
-initCompare();
+initProbes();
 initInspector();
 initReport();
 initNav();
