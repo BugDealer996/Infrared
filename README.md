@@ -28,7 +28,7 @@ cd web
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. Everything except **Run AI analysis** works locally. The AI button needs the live endpoint (see Deploy); when it is unreachable the page shows an explicit error — it does **not** silently substitute a fake report.
+Open `http://localhost:8000`. Everything except **Run AI analysis** works locally. The AI button needs the live endpoint (see Deploy); when it is unreachable the page shows an explicit error — it does **not** silently substitute a fake report. On `github.io`, if the live endpoint cannot be reached at all, a clearly labelled **LOCAL MODE** summary is assembled from the structured findings by deterministic rules; it is not an LLM report.
 
 ## The Detect section (upload → box defects)
 
@@ -60,7 +60,14 @@ No `window.THERMO_API_URL` is needed when site and function share one Vercel dom
 If you keep the frontend on GitHub Pages and the API on Vercel, add this before the module script in `index.html`:
 
 ```html
-<script>window.THERMO_API_URL = 'https://your-project.vercel.app/api/report';</script>
+<script>
+  window.THERMO_API_URL = 'https://ai-twin-proxy.vercel.app/api/report';
+  window.THERMO_API_URLS = [
+    'https://ai-twin-proxy.vercel.app/api/report',
+    'https://thermosight.vercel.app/api/report',
+    'https://thermosight-zihan-wang-personal-work.vercel.app/api/report'
+  ];
+</script>
 ```
 
 CORS is already allowed in the function.
@@ -68,7 +75,7 @@ CORS is already allowed in the function.
 ### Verify the endpoint
 
 ```bash
-curl -X POST https://your-project.vercel.app/api/report \
+curl -X POST https://ai-twin-proxy.vercel.app/api/report \
   -H 'Content-Type: application/json' \
   -d '{"anomalies":[{"id":"A1","type":"Suspected seepage","delta":"-2.8 C"}],"prompt":"Is this active leakage?"}'
 ```
