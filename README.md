@@ -36,6 +36,7 @@ Open `http://localhost:8000`. Everything except **Run AI analysis** works locall
 - Cells colder than the frame median beyond the sensitivity threshold are flood-filled into connected regions. Each region becomes a YOLO-style labelled box: Suspected seepage / Crack / piping / Possible moisture / Environmental.
 - `Export JSON` downloads the raw findings with normalised box coordinates and the palette-derived disclaimer.
 - `Use detected regions ↗` in the intelligence section copies these findings into the question box so the LLM can reason over your own image.
+- Uploading an image is optional. With no upload, the AI still analyses the built-in demo zones; uploading only adds your own findings to the question.
 - This is a transparent heuristic, **not** a trained YOLO model and **not** raw radiometric data. Findings require engineer verification.
 
 ## Deploy (Vercel + DeepSeek)
