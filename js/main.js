@@ -10,7 +10,7 @@ import { createImageProbe } from './ui/image-probe.js';
 import { createPixelTemperature } from './core/pixel-temperature.js';
 import { detectColdRegions } from './core/cold-region-detector.js';
 import { createDetectStudio } from './ui/detect-studio.js';
-import { createReportRunner } from './ai/report.js?v=20261204f';
+import { createReportRunner } from './ai/report.js?v=20261204g';
 
 const $ = (id) => document.getElementById(id);
 const silent = { play() {} };
@@ -113,6 +113,7 @@ function initReport() {
 
   createReportRunner({
     apiUrl: window.THERMO_API_URL || '/api/report',
+    apiUrls: window.THERMO_API_URLS || [window.THERMO_API_URL || '/api/report'],
     button,
     elements: {
       steps: Array.from(document.querySelectorAll('.ai-step')),
