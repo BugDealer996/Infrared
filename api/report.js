@@ -7,6 +7,7 @@
  * Local dev: vercel dev   (reads .env.local, which must be gitignored)
  */
 const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
+const UPSTREAM_TIMEOUT_MS = 50000;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -22,6 +23,11 @@ function json(res, status, body) {
 }
 
 module.exports = async function handler(req, res) {
+  console.log('[report] request received', {
+    method: req.method,
+    hasKey: Boolean(process.env.DEEPSEEK_API_KEY)
+  });
+
   if (req.method === 'OPTIONS') return json(res, 204, {});
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
 
@@ -67,6 +73,7 @@ module.exports = async function handler(req, res) {
     prompt ? '\nINSPECTOR QUESTION / OBSERVATIONS:\n' + prompt : '\nTASK: Write the standard inspection note.'
   ].join('\n');
 
+  const startedAt = Date.now();
   try {
     const upstream = await fetch(DEEPSEEK_URL, {
       method: 'POST',
@@ -75,9 +82,15 @@ module.exports = async function handler(req, res) {
         model: 'deepseek-chat',
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
         temperature: 0.3,
-        max_tokens: 700,
+        max_tokens: 500,
         response_format: { type: 'json_object' }
-      })
+      }),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    });
+
+    console.log('[report] upstream responded', {
+      status: upstream.status,
+      ms: Date.now() - startedAt
     });
 
     if (!upstream.ok) return json(res, 502, { error: 'Upstream API error: ' + upstream.status });
@@ -86,6 +99,7 @@ module.exports = async function handler(req, res) {
     if (!text) return json(res, 502, { error: 'Empty model response' });
 
     const parsed = JSON.parse(text);
+    console.log('[report] success', { ms: Date.now() - startedAt });
     return json(res, 200, {
       blocks: [
         { h: 'Summary', t: String(parsed.summary || '') },
@@ -95,6 +109,14 @@ module.exports = async function handler(req, res) {
       ]
     });
   } catch (err) {
+    const timedOut = Boolean(err && err.name === 'TimeoutError');
+    console.error('[report] failed', {
+      name: err && err.name,
+      message: err && err.message,
+      timedOut,
+      ms: Date.now() - startedAt
+    });
+    if (timedOut) return json(res, 504, { error: 'DeepSeek took too long to respond' });
     return json(res, 500, { error: err.message || 'Internal error' });
   }
 };
