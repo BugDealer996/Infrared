@@ -84,10 +84,16 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
   }
 
   function describeFailure(error) {
-  const status = error && error.status;
-  const detail = error && error.message ? error.message : 'unknown error';
-  const onStaticHost = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:';
+    const status = error && error.status;
+    const detail = error && error.message ? error.message : 'unknown error';
+    const onStaticHost = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:';
 
+    if ((error && error.name === 'TimeoutError') || /timed out/i.test(detail)) {
+      return 'The live analysis endpoint took too long to respond. This is usually a slow DeepSeek call, not a GitHub/Vercel connection issue. Please try again; if it repeats, check Vercel Runtime Logs.';
+    }
+    if (status === 504) {
+      return 'Vercel timed out while calling DeepSeek. The AI request was received, but the model response was too slow. Please try again or shorten your question.';
+    }
   if (status === 405 || (onStaticHost && apiUrlHintIsRelative())) {
     return 'This is a static preview — it cannot run the AI function (HTTP 405). Open the Vercel deployment URL, or set window.THERMO_API_URL to your Vercel /api/report URL. See README → Deploy.';
   }
@@ -197,7 +203,7 @@ async function postJson(url, payload) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(20000)
+    signal: AbortSignal.timeout(90000)
   });
   if (!response.ok) {
     let msg = `HTTP ${response.status}`;
