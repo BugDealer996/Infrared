@@ -23,6 +23,7 @@
     <a href="#gap">The gap</a>
     <a href="#data">The data</a>
     <a href="#locate">The locate</a>
+    <a href="#detect">The detect</a>
     <a href="#report">The intelligence</a>
   </nav>
   <a class="nav-cta" href="#gap">View the demo <span aria-hidden="true">↗</span></a>
@@ -78,13 +79,11 @@
         </div>
         <div class="compare-divider" id="compareDivider" aria-hidden="true"></div>
         <button class="compare-handle" id="compareHandle" role="slider" aria-label="Drag to compare visible and thermal images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><span>‹ ›</span></button>
-        <div class="probe-ring" id="probeRing" aria-hidden="true"></div>
-        <div class="probe-pill" id="probePill" aria-hidden="true">--.- °C</div>
       </div>
     </div>
     <div class="compare-foot reveal">
-      <span><i class="foot-dot"></i> Click anywhere to read the temperature at that pixel</span>
-      <span class="sim-note">estimated from image palette · not raw radiometric data</span>
+      <span><i class="foot-dot"></i> Drag the handle to reveal the infrared frame</span>
+      <span class="sim-note">same slope · aligned visible &amp; thermal imagery</span>
     </div>
   </section>
 
@@ -141,14 +140,62 @@
     </div>
   </section>
 
+  <!-- THE DETECT / UPLOAD -->
+  <section class="section detect-section" id="detect">
+    <div class="section-head reveal">
+      <span class="num">04 <span>/</span> THE DETECT</span>
+      <h2>Upload a frame.<br><em>We box the leaks.</em></h2>
+      <p>Drop in your own thermal image. The browser scans every pixel, finds zones colder than the frame baseline, and boxes each one with a defect label — seepage, crack/piping, or noise.</p>
+    </div>
+    <div class="detect-card reveal" id="detectStudio">
+      <div class="detect-toolbar">
+        <label class="detect-upload" id="detectDropzone">
+          <input type="file" id="detectFile" accept="image/*" hidden>
+          <span class="detect-upload-icon">↑</span>
+          <span><b>Upload thermal image</b><small>click or drag &amp; drop · JPG / PNG / WebP · max 20 MB</small></span>
+        </label>
+        <div class="detect-controls">
+          <label class="detect-sens">
+            <span>SENSITIVITY <b id="detectDeltaValue">0.9 °C</b></span>
+            <input type="range" id="detectDelta" min="0.3" max="3" step="0.1" value="0.9">
+          </label>
+          <button class="detect-btn" id="detectRerun" type="button">Re-scan</button>
+          <button class="detect-btn detect-btn-quiet" id="detectExport" type="button">Export JSON</button>
+        </div>
+      </div>
+      <div class="detect-stage" id="detectStage">
+        <img id="detectImage" alt="Uploaded thermal frame with detected cold regions">
+        <div class="detect-overlay" id="detectOverlay"></div>
+        <div class="detect-empty" id="detectEmpty">
+          <div class="detect-empty-glyph">◫</div>
+          <p>Your image stays in this browser — nothing is uploaded to a server.</p>
+        </div>
+      </div>
+      <div class="detect-foot">
+        <div class="detect-summary"><i class="foot-dot"></i><b id="detectCount">0</b> regions · baseline <b id="detectBaseline">—</b></div>
+        <span class="sim-note" id="detectStatus">Waiting for an image.</span>
+      </div>
+      <div class="detect-results" id="detectResults"></div>
+      <p class="detect-disclaimer">Rule-based detection on palette-derived temperatures from rendered pixels — not a trained YOLO model, not raw radiometric data. Findings require engineer verification.</p>
+    </div>
+  </section>
+
   <!-- THE INTELLIGENCE / AI -->
   <section class="section section-tint" id="report">
     <div class="section-head reveal">
-      <span class="num">04 <span>/</span> THE INTELLIGENCE</span>
+      <span class="num">05 <span>/</span> THE INTELLIGENCE</span>
       <h2>From data<br><em>to decision.</em></h2>
       <p>The model doesn't guess from pixels. It reads a structured summary of what the pipeline already found — and writes the inspection note a human would sign.</p>
     </div>
     <div class="ai-card reveal">
+      <div class="ai-input-block">
+        <label for="aiQuestion">Your question or field observations <span>(optional)</span></label>
+        <textarea id="aiQuestion" rows="3" placeholder="e.g. Zone A1 sits below an expansion joint — is this active seepage or retained rainwater? I observed no flow after 48h of dry weather."></textarea>
+        <div class="ai-input-foot">
+          <span>Ask about a specific zone, add context from a site visit, or leave blank for the standard inspection note.</span>
+          <button class="ai-chip" id="aiFillDetected" type="button">Use detected regions ↗</button>
+        </div>
+      </div>
       <div class="ai-steps" id="analysisSteps">
         <div class="ai-step" data-step="0"><i></i><span>Ingest 2 survey flights</span><em>2 frames</em></div>
         <div class="ai-step" data-step="1"><i></i><span>Build thermal baseline</span><em>18.6 °C</em></div>
