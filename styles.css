@@ -95,6 +95,9 @@ img{display:block;max-width:100%}
 .readout small{display:block;font-size:7px;letter-spacing:.14em;font-weight:700;color:var(--accent);margin-top:3px}
 .probing .readout{opacity:1}
 #heroStage,#locateStage{cursor:crosshair}
+.ripple{position:absolute;width:16px;height:16px;margin:-8px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;pointer-events:none;z-index:5;animation:rippleOut .65s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes rippleOut{from{transform:scale(.4);opacity:.95}to{transform:scale(4.2);opacity:0}}
+.readout b,.readout small{position:relative;z-index:2}
 
 /* compare */
 .compare-card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.75);border-radius:26px;padding:14px;box-shadow:var(--shadow)}

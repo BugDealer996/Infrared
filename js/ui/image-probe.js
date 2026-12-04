@@ -26,6 +26,14 @@ export function createImageProbe({ stage, crosshair, bubble, valueEl, field, sou
     }
     last = value;
     if (sound) sound.play(520);
+
+    // Ripple feedback, matching the CV interaction.
+    const ripple = document.createElement('i');
+    ripple.className = 'ripple';
+    ripple.style.left = `${x * 100}%`;
+    ripple.style.top = `${y * 100}%`;
+    stage.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
   });
 
   function roll(from, to, el) {
