@@ -36,6 +36,9 @@ module.exports = async function handler(req, res) {
   }
 
   const anomalies = Array.isArray(payload.anomalies) ? payload.anomalies.slice(0, 20) : [];
+  const prompt = typeof (payload.prompt || payload.userPrompt) === 'string'
+    ? String(payload.prompt || payload.userPrompt).slice(0, 4000)
+    : '';
   const summary = anomalies.map((a) => [
     '- ' + (a.id || 'zone'),
     'type: ' + (a.type || 'unknown'),
@@ -46,19 +49,22 @@ module.exports = async function handler(req, res) {
   ].join(' | ')).join('\n');
 
   const system = [
-    'You write concise dam-inspection notes for field engineers.',
-    'You receive pre-computed, structured anomaly findings. You do NOT interpret raw pixels and you do NOT invent coordinates or numbers.',
+    'You are a dam-inspection assistant writing notes for field engineers.',
+    'You receive structured anomaly findings from a thermal pipeline and optionally a free-text question or extra observations from the inspector.',
+    'Answer ONLY from the provided data and the inspector text. Do NOT interpret raw pixels, do NOT invent coordinates or numbers, and do NOT claim certainty.',
+    'If the inspector text asks a specific question, answer it directly in the Summary, then give relevant findings and actions.',
     'Return ONLY JSON with this exact shape:',
     '{"summary": "one or two sentences", "findings": ["..."], "actions": ["..."], "caveat": "one sentence"}',
     'Write in plain, professional English. Keep each bullet under 25 words.',
-    'Always state that findings are advisory and require engineer confirmation.'
+    'Always state in the caveat that findings are advisory and require engineer confirmation.'
   ].join(' ');
 
   const user = [
     'Site: ' + (payload.site || 'demo site'),
     'Survey flights: ' + (Array.isArray(payload.flights) ? payload.flights.join(', ') : 'n/a'),
     'Candidate zones:',
-    summary || '(none provided)'
+    summary || '(none provided)',
+    prompt ? '\nINSPECTOR QUESTION / OBSERVATIONS:\n' + prompt : '\nTASK: Write the standard inspection note.'
   ].join('\n');
 
   try {
