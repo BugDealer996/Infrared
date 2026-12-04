@@ -25,6 +25,7 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, sample
     elements.userBubbleBody.innerHTML = `<p>2 flights. ${anomalies.map(summarise).join(', ')}. Write an inspection note.</p>`;
     elements.userBubble.hidden = false;
     elements.aiBubble.hidden = false;
+    if (elements.placeholder) elements.placeholder.hidden = true;
     elements.thinking.hidden = false;
     elements.typingCursor.hidden = true;
     elements.reportBody.replaceChildren();
@@ -83,7 +84,7 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, sample
     elements.reportBody.replaceChildren();
     elements.reportBody.className = 'report-content';
     elements.typingCursor.hidden = false;
-    elements.drawerStatus.textContent = label;
+    if (elements.drawerStatus) elements.drawerStatus.textContent = label;
 
     const items = flatten(blocks);
     const total = items.reduce((sum, item) => sum + item.text.length, 0);
@@ -118,8 +119,8 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, sample
   }
 
   function setButtonLabel(text) {
-    button.querySelector('.glass-btn-label').innerHTML =
-      `<span class="ai-icon">✦</span> ${text} <span aria-hidden="true">→</span>`;
+    const label = button.querySelector('.glow-btn-label') || button.querySelector('.glass-btn-label');
+    if (label) label.innerHTML = `<span class="ai-icon">✦</span> ${text} <span aria-hidden="true">→</span>`;
   }
 }
 

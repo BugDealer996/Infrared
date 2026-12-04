@@ -3,200 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ThermoSight — Thermal Inspection Console</title>
-<meta name="description" content="An interactive console that turns drone thermal frames into mappable defect reports.">
+<title>ThermoSight — See what the eye can't</title>
+<meta name="description" content="Drone thermal inspection that turns invisible seepage into georeferenced defect reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="console" id="console">
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="ThermoSight home">
-      <span class="brand-mark" aria-hidden="true"><i></i></span>
-      <span>THERMO<span class="brand-dim">SIGHT</span></span>
-    </a>
-    <div class="topbar-status">
-      <span class="status-chip"><i></i> PROTOTYPE</span>
-    </div>
-    <div class="topbar-tools">
-      <button class="icon-btn" id="soundToggle" aria-label="Toggle interface sound" title="Interface sound">♪</button>
-      <button class="icon-btn" id="infoToggle" aria-label="About this project" title="About">?</button>
-    </div>
-  </header>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <!-- LEFT MODE RAIL -->
-  <nav class="rail" id="rail" aria-label="Console modes">
-    <button class="rail-btn active" data-mode="compare" aria-label="Compare visible light and thermal">
-      <span class="rail-icon" aria-hidden="true">◐</span><span class="rail-label">COMPARE</span>
-    </button>
-    <button class="rail-btn" data-mode="detect" aria-label="Detect anomalies">
-      <span class="rail-icon" aria-hidden="true">⌖</span><span class="rail-label">DETECT</span>
-    </button>
-    <button class="rail-btn" data-mode="data" aria-label="Inspect frame data">
-      <span class="rail-icon" aria-hidden="true">▦</span><span class="rail-label">DATA</span>
-    </button>
-    <button class="rail-btn" data-mode="ai" aria-label="Run AI analysis">
-      <span class="rail-icon" aria-hidden="true">✦</span><span class="rail-label">ANALYSE</span>
-    </button>
-    <span class="rail-indicator" id="railIndicator" aria-hidden="true"></span>
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="ThermoSight home">
+    <span class="brand-dot"></span><span>THERMO<span class="brand-thin">SIGHT</span></span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#gap">The gap</a>
+    <a href="#data">The data</a>
+    <a href="#locate">The locate</a>
+    <a href="#report">The intelligence</a>
   </nav>
+  <a class="nav-cta" href="#gap">View the demo <span aria-hidden="true">↗</span></a>
+  <button class="nav-menu" id="navMenu" aria-label="Open menu"><span></span><span></span></button>
+</header>
 
-  <!-- STAGE -->
-  <main class="stage">
-    <div class="stage-frame" id="stageFrame">
+<main>
 
-      <!-- compare mode -->
-      <section class="viewport mode-panel active" data-panel="compare">
-        <div class="compare" id="compare">
-          <div class="compare-layer compare-base">
-            <img src="public/images/visible-light.png" alt="Visible-light drone photo of a dam slope">
-            <span class="image-chip">VISIBLE</span>
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <div class="eyebrow reveal"><span class="eyebrow-dot"></span> DRONE THERMAL INSPECTION <span class="eyebrow-sep">/</span> WORKING PROTOTYPE</div>
+      <h1 class="reveal">Leaks you<br>can't see.<br><em>Until now.</em></h1>
+      <p class="lede reveal">A dam's surface looks fine in daylight. Under infrared, the seepage is obvious. ThermoSight turns raw thermal frames into structured, georeferenced defect reports — then lets an AI write the inspection note.</p>
+      <div class="hero-actions reveal">
+        <a href="#gap" class="btn-solid">Explore the demo <span aria-hidden="true">→</span></a>
+        <a href="#vision" class="btn-quiet">The opportunity <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="fineprint reveal">Built on real flight data from a water-resources institute in Hunan, China. All coordinates anonymised.</p>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="frame-card">
+        <div class="frame-image">
+          <img src="public/images/thermal-original.webp" alt="Thermal image of a dam slope showing a cool seepage band">
+          <span class="frame-badge"><i></i> THERMAL · LIVE FRAME</span>
+          <button class="hotspot" id="heroHotspot" aria-label="Inspect anomaly"><span></span><b>A1</b></button>
+          <div class="hero-probe" id="heroProbe" hidden><span>18.6 °C</span><small>−4.2 °C vs baseline</small></div>
+        </div>
+        <div class="frame-caption">
+          <span class="cap-tag">ANOMALY 01</span>
+          <span class="cap-text">Cool zone detected against reservoir baseline</span>
+          <span class="cap-arrow">↗</span>
+        </div>
+      </div>
+      <div class="float-chip float-chip-a">PER-PIXEL °C</div>
+      <div class="float-chip float-chip-b">WGS84 → GCJ-02</div>
+    </div>
+  </section>
+
+  <!-- THE GAP / COMPARE -->
+  <section class="section" id="gap">
+    <div class="section-head reveal">
+      <span class="num">01 <span>/</span> THE GAP</span>
+      <h2>Same slope.<br><em>Two truths.</em></h2>
+      <p>To the naked eye, intact concrete. To infrared, a cold seam where water is moving. Drag the handle to see what the camera actually sees.</p>
+    </div>
+    <div class="compare-card reveal">
+      <div class="compare" id="compare">
+        <div class="compare-layer compare-base">
+          <img src="public/images/visible-original.webp" alt="Visible-light photo of the same dam slope">
+          <span class="image-chip">VISIBLE</span>
+        </div>
+        <div class="compare-layer compare-overlay" id="compareOverlay">
+          <img src="public/images/thermal-original.webp" alt="Thermal image of the same dam slope">
+          <span class="image-chip image-chip-dark">INFRARED</span>
+        </div>
+        <div class="compare-divider" id="compareDivider" aria-hidden="true"></div>
+        <button class="compare-handle" id="compareHandle" role="slider" aria-label="Drag to compare visible and thermal images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><span>‹ ›</span></button>
+        <div class="probe-ring" id="probeRing" aria-hidden="true"></div>
+        <div class="probe-pill" id="probePill" aria-hidden="true">--.- °C</div>
+      </div>
+    </div>
+    <div class="compare-foot reveal">
+      <span><i class="foot-dot"></i> Click anywhere to read the temperature at that pixel</span>
+      <span class="sim-note">temperature readout is simulated from the thermal palette</span>
+    </div>
+  </section>
+
+  <!-- THE DATA -->
+  <section class="section section-tint" id="data">
+    <div class="section-head reveal">
+      <span class="num">02 <span>/</span> THE DATA</span>
+      <h2>An image is<br><em>a dataset.</em></h2>
+      <p>A radiometric frame carries far more than pixels. Every cell holds a temperature; every anomaly can become a coordinate.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature reveal"><span class="feature-num">01</span><div class="feature-icon">°</div><h3>Per-pixel temperature</h3><p>Real degrees, not a colour legend. The basis for a repeatable thermal baseline.</p></article>
+      <article class="feature reveal"><span class="feature-num">02</span><div class="feature-icon">⌖</div><h3>Embedded coordinates</h3><p>WGS84 position in every frame. A detected anomaly becomes a mappable point.</p></article>
+      <article class="feature reveal"><span class="feature-num">03</span><div class="feature-icon">◫</div><h3>Gimbal &amp; altitude</h3><p>Camera geometry lets us translate a pixel region into a location on the ground.</p></article>
+    </div>
+    <div class="data-strip reveal">
+      <div class="data-frame">
+        <img src="public/images/metadata.png" alt="Decoded drone metadata showing coordinates and temperature">
+        <div class="data-scan" aria-hidden="true"></div>
+      </div>
+      <div class="data-copy">
+        <span class="data-kicker">DECODED FRAME</span>
+        <h3>What's inside<br>one file.</h3>
+        <p>DJI thermal frames package a temperature matrix, GPS position and gimbal angles into a single image. We decode all three — no manual entry, no guesswork.</p>
+        <ul class="data-list-mini"><li>Temperature matrix</li><li>Geotag &amp; attitude</li><li>Timestamp &amp; flight pairing</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE LOCATE -->
+  <section class="section" id="locate">
+    <div class="section-head reveal">
+      <span class="num">03 <span>/</span> THE LOCATE</span>
+      <h2>From pixel<br><em>to place.</em></h2>
+      <p>Three candidate zones. Click one to inspect its thermal signature, then send the coordinate straight to the map app on your phone.</p>
+    </div>
+    <div class="locate-grid">
+      <div class="locate-canvas reveal">
+        <img src="public/images/thermal-original.webp" alt="Thermal frame with anomaly markers">
+        <button class="marker" style="left:27%;top:48%" data-id="A1" aria-label="Anomaly A1"><span></span><b>A1</b></button>
+        <button class="marker" style="left:62%;top:63%" data-id="A2" aria-label="Anomaly A2"><span></span><b>A2</b></button>
+        <button class="marker marker-soft" style="left:79%;top:32%" data-id="A3" aria-label="Anomaly A3"><span></span><b>A3</b></button>
+      </div>
+      <div class="locate-panel reveal">
+        <div id="locateEmpty" class="locate-empty">
+          <div class="locate-empty-icon">⌖</div>
+          <h3>Select a zone</h3>
+          <p>Click any marker on the thermal frame to see its details.</p>
+        </div>
+        <div id="locateDetail" class="locate-detail" hidden>
+          <div class="detail-top"><span class="detail-id" id="detailId">A1</span><span class="confidence" id="detailConfidence">HIGH</span></div>
+          <h3 id="detailType">Suspected seepage</h3>
+          <p class="detail-desc" id="detailDesc"></p>
+          <div class="metrics">
+            <div><span>Δ TEMP</span><b id="detailDelta"></b></div>
+            <div><span>STABILITY</span><b id="detailFlights"></b></div>
+            <div><span>AREA</span><b id="detailArea"></b></div>
+            <div><span>SHAPE</span><b id="detailShape"></b></div>
           </div>
-          <div class="compare-layer compare-overlay" id="compareOverlay">
-            <img src="public/images/thermal.png" alt="Thermal image of the same dam slope">
-            <span class="image-chip image-chip-dark">THERMAL</span>
-          </div>
-          <div class="compare-divider" id="compareDivider" aria-hidden="true"></div>
-          <button class="compare-handle" id="compareHandle" role="slider" aria-label="Drag to compare" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><span aria-hidden="true">‹ ›</span></button>
-        </div>
-      </section>
-
-      <!-- detect mode -->
-      <section class="viewport mode-panel" data-panel="detect">
-        <div class="detect-canvas" id="detectCanvas">
-          <img src="public/images/thermal.png" alt="Thermal frame with anomaly markers">
-          <div class="scanline" aria-hidden="true"></div>
-          <button class="marker" style="left:24%;top:46%" data-id="A1" aria-label="Anomaly A1"><span></span><b>A1</b></button>
-          <button class="marker" style="left:58%;top:62%" data-id="A2" aria-label="Anomaly A2"><span></span><b>A2</b></button>
-          <button class="marker marker-soft" style="left:76%;top:30%" data-id="A3" aria-label="Anomaly A3"><span></span><b>A3</b></button>
-        </div>
-      </section>
-
-      <!-- data mode -->
-      <section class="viewport mode-panel" data-panel="data">
-        <div class="data-canvas">
-          <img src="public/images/metadata.png" alt="Decoded drone metadata with coordinates and temperature">
-          <div class="data-scan" aria-hidden="true"><i></i></div>
-        </div>
-      </section>
-
-      <!-- shared probe layer -->
-      <div class="probe-layer" id="probeLayer" aria-hidden="true">
-        <span class="probe-ring"></span>
-        <span class="probe-pill" id="probePill">--.- °C</span>
-      </div>
-      <div class="ripples" id="ripples" aria-hidden="true"></div>
-
-      <div class="frame-corner corner-tl"></div><div class="frame-corner corner-tr"></div>
-      <div class="frame-corner corner-bl"></div><div class="frame-corner corner-br"></div>
-    </div>
-
-    <div class="stage-footer">
-      <span class="stage-hint" id="stageHint">DRAG THE HANDLE · CLICK ANYWHERE TO PROBE</span>
-    </div>
-  </main>
-
-  <!-- INSPECTOR -->
-  <aside class="inspector" id="inspector">
-    <div class="inspector-head"><span id="inspectorKicker">01 / COMPARE</span><i></i></div>
-
-    <div class="inspector-view active" data-view="compare">
-      <h2>See what<br>the eye misses.</h2>
-      <p>Same slope. Two spectra. The cool seepage band is invisible in daylight and obvious in thermal.</p>
-      <div class="mini-legend"><span></span><small>15 °C</small><small>37 °C</small></div>
-    </div>
-
-    <div class="inspector-view" data-view="detect">
-      <div id="detectEmpty">
-        <h2>Find the<br>problem points.</h2>
-        <p>Three candidate zones. Click a marker to inspect its signature and send it to a map app.</p>
-        <div class="detect-legend"><span><i class="dot-hot"></i> HIGH</span><span><i class="dot-mid"></i> MEDIUM</span><span><i class="dot-low"></i> LOW</span></div>
-      </div>
-      <div class="detail" id="detail" hidden>
-        <div class="detail-head"><span class="panel-id" id="detailId">A1</span><span class="confidence" id="detailConfidence">HIGH</span></div>
-        <h3 id="detailType">Suspected seepage</h3>
-        <p class="panel-desc" id="detailDesc"></p>
-        <dl class="metrics">
-          <div><dt>DELTA</dt><dd id="detailDelta"></dd></div>
-          <div><dt>STABLE</dt><dd id="detailFlights"></dd></div>
-          <div><dt>AREA</dt><dd id="detailArea"></dd></div>
-          <div><dt>SHAPE</dt><dd id="detailShape"></dd></div>
-        </dl>
-        <div class="panel-coord"><span>ANONYMISED POSITION</span><code id="detailCoord"></code></div>
-        <div class="map-buttons" id="mapButtons"></div>
-        <button class="clear-btn" id="clearMarker">← back to zones</button>
-      </div>
-    </div>
-
-    <div class="inspector-view" data-view="data">
-      <h2>An image<br>is a dataset.</h2>
-      <p>A radiometric frame carries more than pixels.</p>
-      <ul class="data-list">
-        <li><b>01</b><span><strong>Per-pixel temperature</strong><small>Actual degrees, not a colour legend</small></span></li>
-        <li><b>02</b><span><strong>WGS84 coordinates</strong><small>An anomaly becomes a map point</small></span></li>
-        <li><b>03</b><span><strong>Gimbal &amp; altitude</strong><small>Pixel-to-ground mapping</small></span></li>
-      </ul>
-    </div>
-  </aside>
-
-  <!-- COMMAND BAR -->
-  <footer class="commandbar">
-    <div class="command-left"><span class="command-dot"></span><span id="commandText">SYSTEM READY</span></div>
-    <div class="glass-btn glass-btn-primary glass-btn-lg" id="generateReport" role="button" tabindex="0">
-      <span class="glass-btn-shine" aria-hidden="true"></span>
-      <span class="glass-btn-label"><span class="ai-icon" aria-hidden="true">✦</span> Run AI analysis <span aria-hidden="true">→</span></span>
-    </div>
-    <button class="text-btn" id="resetBtn">RESET VIEW</button>
-  </footer>
-
-  <!-- ANALYSIS DRAWER -->
-  <div class="drawer" id="analysisDrawer" aria-hidden="true">
-    <div class="drawer-head">
-      <div><span class="drawer-kicker">AI ANALYSIS</span><h3>Inspection note</h3></div>
-      <button class="close-btn" id="closeAnalysis" aria-label="Close analysis">×</button>
-    </div>
-    <div class="analysis-steps" id="analysisSteps">
-      <div class="analysis-step" data-step="0"><i></i><span>Ingest 2 survey flights</span><em>2 frames</em></div>
-      <div class="analysis-step" data-step="1"><i></i><span>Build thermal baseline</span><em>18.6 °C</em></div>
-      <div class="analysis-step" data-step="2"><i></i><span>Extract stable cool zones</span><em>3 zones</em></div>
-      <div class="analysis-step" data-step="3"><i></i><span>Cross-check visible light</span><em>1 filtered</em></div>
-      <div class="analysis-step" data-step="4"><i></i><span>LLM writes inspection note</span><em>report</em></div>
-    </div>
-    <div class="chat-thread" id="chatThread">
-      <div class="chat-bubble chat-bubble-user" id="userBubble" hidden>
-        <span class="chat-avatar">YOU</span><div class="chat-bubble-body" id="userBubbleBody"></div>
-      </div>
-      <div class="chat-bubble chat-bubble-ai" id="aiBubble" hidden>
-        <span class="chat-avatar chat-avatar-ai">✦</span>
-        <div class="chat-bubble-body">
-          <div class="thinking" id="thinking" hidden><i></i><i></i><i></i><span>Thinking…</span></div>
-          <div id="reportBody"></div><span class="typing-cursor" id="typingCursor" hidden></span>
+          <div class="coord"><span>ANONYMISED POSITION</span><code id="detailCoord"></code></div>
+          <div class="map-buttons" id="mapButtons"></div>
         </div>
       </div>
     </div>
-    <p class="drawer-status" id="reportStatus">Press “Run AI analysis” to begin.</p>
-  </div>
+  </section>
 
-  <!-- INFO DRAWER -->
-  <div class="drawer drawer-info" id="infoDrawer" aria-hidden="true">
-    <div class="drawer-head">
-      <div><span class="drawer-kicker">ABOUT</span><h3>ThermoSight</h3></div>
-      <button class="close-btn" id="closeInfo" aria-label="Close about">×</button>
+  <!-- THE INTELLIGENCE / AI -->
+  <section class="section section-tint" id="report">
+    <div class="section-head reveal">
+      <span class="num">04 <span>/</span> THE INTELLIGENCE</span>
+      <h2>From data<br><em>to decision.</em></h2>
+      <p>The model doesn't guess from pixels. It reads a structured summary of what the pipeline already found — and writes the inspection note a human would sign.</p>
     </div>
-    <div class="info-body">
-      <p class="info-lead">Leaks you can't see. Until now.</p>
-      <p>Thermal anomaly detection for water infrastructure. Built on real flight data from a water-resources institute in Hunan, China — decoded into per-pixel temperature, coordinates and gimbal angles.</p>
-      <div class="info-cols">
-        <div><h4>METHOD</h4><ol><li>Dynamic thermal threshold</li><li>±0.5 °C stability filter</li><li>Visible-light cross-check</li><li>LLM writes the report</li></ol></div>
-        <div><h4>NOTE</h4><p>Probe values are simulated from the thermal palette. Imagery and coordinates are anonymised for this public demo.</p></div>
+    <div class="ai-card reveal">
+      <div class="ai-steps" id="analysisSteps">
+        <div class="ai-step" data-step="0"><i></i><span>Ingest 2 survey flights</span><em>2 frames</em></div>
+        <div class="ai-step" data-step="1"><i></i><span>Build thermal baseline</span><em>18.6 °C</em></div>
+        <div class="ai-step" data-step="2"><i></i><span>Extract stable cool zones</span><em>3 zones</em></div>
+        <div class="ai-step" data-step="3"><i></i><span>Cross-check visible light</span><em>1 filtered</em></div>
+        <div class="ai-step" data-step="4"><i></i><span>LLM writes inspection note</span><em>report</em></div>
       </div>
-      <a class="info-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">PROJECT REPOSITORY ↗</a>
+      <div class="ai-conversation">
+        <div class="chat-bubble chat-user" id="userBubble" hidden><span class="chat-avatar">YOU</span><div class="chat-body" id="userBubbleBody"></div></div>
+        <div class="chat-bubble chat-ai" id="aiBubble" hidden><span class="chat-avatar chat-avatar-ai">✦</span><div class="chat-body"><div class="thinking" id="thinking" hidden><i></i><i></i><i></i><span>Thinking…</span></div><div id="reportBody"></div><span class="typing-cursor" id="typingCursor" hidden></span></div></div>
+        <div class="chat-placeholder" id="chatPlaceholder">Press the button to generate an inspection note.</div>
+      </div>
+      <div class="ai-action">
+        <button class="glow-btn" id="generateReport"><span class="glow-btn-label"><span class="ai-icon" aria-hidden="true">✦</span> Run AI analysis <span aria-hidden="true">→</span></span></button>
+        <span class="ai-status" id="reportStatus">Structured findings → language model → report</span>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-</div>
+  <!-- VISION -->
+  <section class="section vision" id="vision">
+    <div class="vision-inner reveal">
+      <span class="num">THE OPPORTUNITY</span>
+      <h2>Dam safety is<br><em>a big, quiet market.</em></h2>
+      <p class="vision-lede">Thousands of reservoirs. Inspections that are slow, subjective and largely visual. We make the invisible measurable — and hand inspectors a report they can act on.</p>
+      <div class="vision-stats">
+        <div><b>0.5<span>°C</span></b><span>thermal stability threshold</span></div>
+        <div><b>1<span>step</span></b><span>pixel → map coordinate</span></div>
+        <div><b>1<span>click</span></b><span>structured AI report</span></div>
+      </div>
+      <div class="vision-cta">
+        <a class="btn-solid btn-lg" href="mailto:zhw001128@gmail.com">Let's talk <span aria-hidden="true">→</span></a>
+        <span>Prototype ready · Seeking a first pilot site</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>THERMOSIGHT <span class="brand-thin">/ 2026</span></span>
+  <span>Built on real flight data · Imagery &amp; coordinates anonymised for this public demo</span>
+  <a href="#top">Back to top ↑</a>
+</footer>
 
 <script type="module" src="js/main.js"></script>
 </body>

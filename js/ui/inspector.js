@@ -1,24 +1,16 @@
 /**
- * Anomaly marker selection and the detail panel in the inspector.
- * Data and map-link construction are injected.
+ * Anomaly selection + detail rendering. Data and map-link builder are injected.
  */
-
-import { mapLinks } from '../core/geo.js';
-
-export function createInspector({ markers, emptyState, detail, mapButtons, clearButton, anomalies, sound }) {
+export function createInspector({ markers, emptyState, detail, mapButtons, anomalies, mapLinks }) {
   const byId = new Map(anomalies.map((item) => [item.id, item]));
 
-  markers.forEach((marker) => {
-    marker.addEventListener('click', () => select(marker.dataset.id));
-  });
-
-  clearButton.addEventListener('click', clear);
+  markers.forEach((marker) => marker.addEventListener('click', () => select(marker.dataset.id)));
 
   function select(id) {
     const anomaly = byId.get(id);
     if (!anomaly) return;
 
-    markers.forEach((marker) => marker.classList.toggle('active', marker.dataset.id === id));
+    markers.forEach((m) => m.classList.toggle('active', m.dataset.id === id));
     emptyState.hidden = true;
     detail.hidden = false;
 
@@ -30,35 +22,22 @@ export function createInspector({ markers, emptyState, detail, mapButtons, clear
     setText('detailFlights', anomaly.stable);
     setText('detailArea', anomaly.area);
     setText('detailShape', anomaly.shape);
-    setText('detailCoord', `${anomaly.lat.toFixed(5)}° N, ${anomaly.lng.toFixed(5)}° E`);
+    setText('detailCoord', `${anomaly.lat.toFixed(4)}° N, ${anomaly.lng.toFixed(4)}° E`);
 
-    renderMapLinks(anomaly);
-    sound.play(820);
-  }
-
-  function renderMapLinks(anomaly) {
     mapButtons.replaceChildren();
-    mapLinks(anomaly.lng, anomaly.lat, `ThermoSight ${anomaly.id}`).forEach((link) => {
-      const anchor = document.createElement('a');
-      anchor.className = 'map-btn';
-      anchor.href = link.url;
-      anchor.target = '_blank';
-      anchor.rel = 'noopener noreferrer';
-      anchor.textContent = `${link.label} ↗`;
-      mapButtons.appendChild(anchor);
+    mapLinks(anomaly.lng, anomaly.lat, `ThermoSight ${anomaly.id}`).forEach(({ label, url }) => {
+      const a = document.createElement('a');
+      a.className = 'map-btn';
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = `${label} ↗`;
+      mapButtons.appendChild(a);
     });
   }
 
-  function clear() {
-    markers.forEach((marker) => marker.classList.remove('active'));
-    detail.hidden = true;
-    emptyState.hidden = false;
-    sound.play(380);
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
   }
-
-  return { select, clear };
-}
-
-function setText(id, value) {
-  document.getElementById(id).textContent = value;
 }

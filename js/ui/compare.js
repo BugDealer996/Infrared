@@ -1,7 +1,6 @@
 /**
  * Before/after slider. Owns only its own DOM nodes and split state.
  */
-
 export function createCompareSlider({ root, overlay, divider, handle, sound }) {
   let split = 50;
   let dragging = false;
@@ -27,6 +26,7 @@ export function createCompareSlider({ root, overlay, divider, handle, sound }) {
   });
 
   window.addEventListener('pointerup', () => {
+    if (!dragging) return;
     dragging = false;
     handle.classList.remove('grabbing');
   });
@@ -37,17 +37,15 @@ export function createCompareSlider({ root, overlay, divider, handle, sound }) {
   });
 
   handle.addEventListener('keydown', (event) => {
-    const current = Number(handle.getAttribute('aria-valuenow')) || 50;
-    if (event.key === 'ArrowLeft') { setSplit(current - 4); event.preventDefault(); }
-    if (event.key === 'ArrowRight') { setSplit(current + 4); event.preventDefault(); }
+    if (event.key === 'ArrowLeft') { setSplit(split - 4); event.preventDefault(); }
+    if (event.key === 'ArrowRight') { setSplit(split + 4); event.preventDefault(); }
   });
 
-  setSplit(50);
+  setSplit(split);
+  return { setSplit };
 
-  return { setSplit, get split() { return split; } };
-}
-
-function normalisedX(element, event) {
-  const rect = element.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  function normalisedX(element, event) {
+    const rect = element.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  }
 }
