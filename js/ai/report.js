@@ -73,8 +73,7 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
     await request;
 
     if (error || !blocks) {
-      const detail = error && error.message ? error.message : 'Unknown error';
-      showError(`Live analysis failed: ${detail}. Check that the site is served from Vercel with DEEPSEEK_API_KEY set, then retry. (See README → Deploy.)`);
+      showError(describeFailure(error));
       finish();
       return;
     }
@@ -84,7 +83,29 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
     finish();
   }
 
-  function showError(message) {
+  function describeFailure(error) {
+  const status = error && error.status;
+  const detail = error && error.message ? error.message : 'unknown error';
+  const onStaticHost = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:';
+
+  if (status === 405 || (onStaticHost && apiUrlHintIsRelative())) {
+    return 'This is a static preview — it cannot run the AI function (HTTP 405). Open the Vercel deployment URL, or set window.THERMO_API_URL to your Vercel /api/report URL. See README → Deploy.';
+  }
+  if (status === 503 || /DEEPSEEK_API_KEY is not configured/i.test(detail)) {
+    return 'DEEPSEEK_API_KEY is not set in Vercel. Add it under Project → Settings → Environment Variables, then redeploy.';
+  }
+  if (status === 502 || /upstream|balance|invalid api key/i.test(detail)) {
+    return `DeepSeek rejected the request (${detail}). Check the API key and its balance at platform.deepseek.com.`;
+  }
+  return `Live analysis failed: ${detail}. See README → Deploy for the endpoint setup.`;
+
+  function apiUrlHintIsRelative() {
+    const configured = window.THERMO_API_URL;
+    return !configured || configured.startsWith('/');
+  }
+}
+
+function showError(message) {
     elements.thinking.hidden = true;
     elements.typingCursor.hidden = true;
     elements.reportBody.replaceChildren();
@@ -181,7 +202,9 @@ async function postJson(url, payload) {
   if (!response.ok) {
     let msg = `HTTP ${response.status}`;
     try { const j = await response.json(); if (j && j.error) msg = j.error; } catch (_) {}
-    throw new Error(msg);
+    const err = new Error(msg);
+    err.status = response.status;
+    throw err;
   }
   return response.json();
 }
