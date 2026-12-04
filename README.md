@@ -19,7 +19,7 @@ Modules use native ES Modules. Every dependency is injected at construction time
 ## Live demo
 
 - **Vercel (AI works):** https://thermosight.vercel.app — static site + `/api/report` serverless function with `DEEPSEEK_API_KEY` configured.
-- GitHub Pages (https://bugdealer996.github.io/Infrared/) is a static preview only; the AI button returns HTTP 405 there. Use the Vercel URL for the demo.
+- GitHub Pages (https://bugdealer996.github.io/Infrared/) is a static preview; its AI button calls the Vercel function through `window.THERMO_API_URL`. Use the Vercel URL for the most reliable demo.
 
 ## Run locally
 
@@ -52,7 +52,7 @@ The project is one Vercel app: static site + one serverless function. GitHub Pag
    Apply it to **Production** (and Preview if you want PR previews to work). Never put this in code, `index.html`, or git.
 5. Deploy. Open the **`.vercel.app` URL** — not the `github.io` one. Scroll to **The intelligence**, type a question (or click `Use detected regions ↗`), press **Run AI analysis**.
 
-GitHub Pages serves only static files, so the `bugdealer996.github.io/Infrared` URL will always return **HTTP 405** for the AI button. That is expected. Either use the Vercel URL as the demo link, or point GitHub Pages at the Vercel function with `window.THERMO_API_URL` (below).
+GitHub Pages serves only static files, so it cannot run `/api/report` itself. The page forwards the AI request to Vercel with `window.THERMO_API_URL` (below). If you see connection or timeout errors, use the Vercel URL as the demo link instead.
 
 No `window.THERMO_API_URL` is needed when site and function share one Vercel domain — the frontend calls the same-origin `/api/report`.
 
@@ -81,6 +81,7 @@ A 200 with a `blocks` array means it is live.
 | `405` | Static host (GitHub Pages / plain `http.server`) — no API function | Use the Vercel URL, or set `window.THERMO_API_URL` to the Vercel function URL |
 | `503` | `DEEPSEEK_API_KEY` missing in Vercel | Add the env var in Vercel → Settings → Environment Variables, then redeploy |
 | `502` | DeepSeek rejected the request (bad key / no balance / upstream error) | Check the key and balance at platform.deepseek.com |
+| `504` | DeepSeek took too long to respond | Try again, shorten the question, or check Vercel Runtime Logs |
 | `500` | Function threw an exception | Check Vercel → Deployments → Functions → Runtime Logs |
 
 ## Notes on data
