@@ -3,7 +3,10 @@
  * YOLO-style labelled boxes, and let the user inspect / export each finding.
  * Owns its DOM subtree; detector is injected.
  */
-import { LABELS } from '../core/cold-region-detector.js';
+import { labelOf } from '../core/cold-region-detector.js';
+
+const ONE_DECIMAL = (n) => n.toFixed(1);
+const PERCENT = (n) => `${(n * 100).toFixed(1)}%`;
 
 export function createDetectStudio({ root, detector, sound }) {
   const fileInput = root.querySelector('#detectFile');
@@ -106,7 +109,7 @@ export function createDetectStudio({ root, detector, sound }) {
   function renderBoxes() {
     overlay.replaceChildren();
     regions.forEach((r, idx) => {
-      const label = LABELS[r.kind] || LABELS.noise;
+      const label = labelOf(r);
       const box = document.createElement('button');
       box.type = 'button';
       box.className = 'detect-box';
@@ -117,8 +120,8 @@ export function createDetectStudio({ root, detector, sound }) {
       box.style.height = `${(r.h / lastH) * 100}%`;
       box.style.setProperty('--box-color', label.color);
       box.style.animationDelay = `${idx * 70}ms`;
-      box.setAttribute('aria-label', `${label.cn} ${r.meanTemp.toFixed(1)} degrees`);
-      box.innerHTML = `<span class="detect-box-tag"><b>${label.cn}</b><i>${r.meanTemp.toFixed(1)}°C</i></span>`;
+      box.setAttribute('aria-label', `${label.label} ${ONE_DECIMAL(r.meanTemp)} degrees`);
+      box.innerHTML = `<span class="detect-box-tag"><b>${label.label}</b><i>${ONE_DECIMAL(r.meanTemp)}°C</i></span>`;
       box.addEventListener('click', (e) => {
         e.stopPropagation();
         selectRegion(r.id);
@@ -138,18 +141,18 @@ export function createDetectStudio({ root, detector, sound }) {
       return;
     }
     regions.forEach((r) => {
-      const label = LABELS[r.kind] || LABELS.noise;
+      const label = labelOf(r);
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'detect-result';
       card.dataset.id = r.id;
       card.style.setProperty('--box-color', label.color);
       card.innerHTML = `
-        <span class="detect-result-top"><b>${r.id}</b><em>${label.en}</em></span>
-        <span class="detect-result-cn">${label.cn}</span>
+        <span class="detect-result-top"><b>${r.id}</b><em>${label.hint}</em></span>
+        <span class="detect-result-label">${label.label}</span>
         <span class="detect-result-meta">
-          <span>${r.meanTemp.toFixed(1)}°C · −${r.deltaTemp.toFixed(1)}°</span>
-          <span>${(r.areaShare * 100).toFixed(1)}% · ${r.confidence}%</span>
+          <span>${ONE_DECIMAL(r.meanTemp)}°C · −${ONE_DECIMAL(r.deltaTemp)}°</span>
+          <span>${PERCENT(r.areaShare)} · ${r.confidence}%</span>
         </span>`;
       card.addEventListener('click', () => selectRegion(r.id));
       results.appendChild(card);
@@ -175,8 +178,8 @@ export function createDetectStudio({ root, detector, sound }) {
   function getFindingsText() {
     if (!regions.length) return '';
     const lines = regions.map((r) => {
-      const label = LABELS[r.kind] || LABELS.noise;
-      return `${r.id} ${label.cn}/${label.en}: mean ${r.meanTemp.toFixed(1)}°C, ${r.deltaTemp.toFixed(1)}°C below baseline (${r.baseline.toFixed(1)}°C), area ${(r.areaShare * 100).toFixed(1)}%, confidence ${r.confidence}%.`;
+      const label = labelOf(r);
+      return `${r.id} ${label.label}: mean ${ONE_DECIMAL(r.meanTemp)}°C, ${ONE_DECIMAL(r.deltaTemp)}°C below baseline (${ONE_DECIMAL(r.baseline)}°C), area ${PERCENT(r.areaShare)}, confidence ${r.confidence}%.`;
     });
     return `Uploaded-frame detection (${regions.length} regions, palette-derived):\n` + lines.join('\n');
   }
@@ -190,8 +193,7 @@ export function createDetectStudio({ root, detector, sound }) {
       disclaimer: 'Heuristic detection on rendered thermal colours. Not radiometric data; engineer verification required.',
       regions: regions.map((r) => ({
         id: r.id,
-        label: (LABELS[r.kind] || LABELS.noise).cn,
-        type: (LABELS[r.kind] || LABELS.noise).en,
+        label: labelOf(r).label,
         meanTemp: +r.meanTemp.toFixed(2),
         deltaTemp: +r.deltaTemp.toFixed(2),
         areaShare: +r.areaShare.toFixed(4),
