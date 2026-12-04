@@ -8,19 +8,25 @@
  *      are colder than baseline by a configurable delta.
  *   3. Flood-fill connected flagged cells into regions, discard tiny specks.
  *   4. For each surviving region: bounding box, mean temp, delta, area share,
- *      elongation, and a rule-based label (渗漏 / 裂缝管涌 / 疑似渗漏 / 环境噪声).
+ *      elongation, and a rule-based label (seepage / piping / moisture / noise).
  *
  * IMPORTANT: classification is a transparent heuristic on palette-derived
  * temperatures, not a trained YOLO model and not raw radiometric data. The UI
  * must say so. The bounding boxes are real detections from the uploaded pixels.
  */
 
+/** Classification catalogue — the single source of truth for labels and colors. */
 export const LABELS = {
-  seepage: { cn: '渗漏', en: 'Suspected seepage', color: '#ff6a4d', hint: 'Persistent cool area' },
-  piping:  { cn: '裂缝管涌', en: 'Crack / piping', color: '#ff3b30', hint: 'Elongated cool seam' },
-  moisture:{ cn: '疑似渗漏', en: 'Possible moisture', color: '#ffb020', hint: 'Mild cool patch' },
-  noise:   { cn: '环境噪声', en: 'Environmental', color: '#8c8794', hint: 'Scattered variation' }
+  seepage:  { label: 'Suspected seepage', color: '#ff6a4d', hint: 'Persistent cool area' },
+  piping:   { label: 'Crack / piping',    color: '#ff3b30', hint: 'Elongated cool seam' },
+  moisture: { label: 'Possible moisture', color: '#ffb020', hint: 'Mild cool patch' },
+  noise:    { label: 'Environmental',     color: '#8c8794', hint: 'Scattered variation' }
 };
+
+/** Resolve a region to its label definition, defaulting safely. */
+export function labelOf(region) {
+  return LABELS[region.kind] || LABELS.noise;
+}
 
 const TEMP_MIN = 14.0;
 const TEMP_MAX = 38.0;
