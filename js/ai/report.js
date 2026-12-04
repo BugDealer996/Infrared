@@ -4,8 +4,11 @@
  * endpoint fails, the error is shown plainly with how to fix it.
  */
 
-export function createReportRunner({ apiUrl, button, elements, anomalies, getQuestion, sound }) {
+export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalies, getQuestion, sound }) {
   let running = false;
+  const endpoints = Array.isArray(apiUrls) && apiUrls.length
+    ? apiUrls
+    : (apiUrl ? [apiUrl] : []);
 
   button.addEventListener('click', run);
   button.addEventListener('keydown', (event) => {
@@ -17,7 +20,7 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
 
   async function run() {
     if (running) return;
-    if (!apiUrl) {
+    if (!endpoints.length) {
       showError('No analysis endpoint is configured. Set window.THERMO_API_URL to your Vercel /api/report URL (see README).');
       return;
     }
@@ -54,7 +57,7 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
 
     let blocks = null;
     let error = null;
-    const request = postJson(apiUrl, payload)
+    const request = postJsonWithFallback(endpoints, payload)
       .then((data) => {
         if (!data || !Array.isArray(data.blocks)) throw new Error('Unexpected response from endpoint');
         blocks = data.blocks;
@@ -94,16 +97,19 @@ export function createReportRunner({ apiUrl, button, elements, anomalies, getQue
     if (status === 504) {
       return 'Vercel timed out while calling DeepSeek. The AI request was received, but the model response was too slow. Please try again or shorten your question.';
     }
-  if (status === 405 || (onStaticHost && apiUrlHintIsRelative())) {
+    if (/failed to fetch|networkerror|load failed/i.test(detail)) {
+      return `The browser could not reach the analysis endpoint (${endpoints[0]}). This is a network/DNS issue between your browser and Vercel — not an upload requirement. Try opening https://thermosight.vercel.app in a new tab or switching networks.`;
+    }
+    if (status === 405 || (onStaticHost && apiUrlHintIsRelative())) {
     return 'This is a static preview — it cannot run the AI function (HTTP 405). Open the Vercel deployment URL, or set window.THERMO_API_URL to your Vercel /api/report URL. See README → Deploy.';
   }
-  if (status === 503 || /DEEPSEEK_API_KEY is not configured/i.test(detail)) {
-    return 'DEEPSEEK_API_KEY is not set in Vercel. Add it under Project → Settings → Environment Variables, then redeploy.';
-  }
-  if (status === 502 || /upstream|balance|invalid api key/i.test(detail)) {
-    return `DeepSeek rejected the request (${detail}). Check the API key and its balance at platform.deepseek.com.`;
-  }
-  return `Live analysis failed: ${detail}. See README → Deploy for the endpoint setup.`;
+    if (status === 503 || /DEEPSEEK_API_KEY is not configured/i.test(detail)) {
+      return 'DEEPSEEK_API_KEY is not set in Vercel. Add it under Project → Settings → Environment Variables, then redeploy.';
+    }
+    if (status === 502 || /upstream|balance|invalid api key/i.test(detail)) {
+      return `DeepSeek rejected the request (${detail}). Check the API key and its balance at platform.deepseek.com.`;
+    }
+    return `Live analysis failed: ${detail}. See README → Deploy for the endpoint setup.`;
 
   function apiUrlHintIsRelative() {
     const configured = window.THERMO_API_URL;
@@ -196,6 +202,20 @@ function escapeHtml(s) {
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function postJsonWithFallback(endpoints, payload) {
+  let lastError = null;
+  for (const endpoint of endpoints) {
+    try {
+      return await postJson(endpoint, payload);
+    } catch (err) {
+      // HTTP errors came from a reachable server; do not retry other endpoints.
+      if (err && err.status) throw err;
+      lastError = err;
+    }
+  }
+  throw lastError || new Error('Failed to fetch');
 }
 
 async function postJson(url, payload) {
