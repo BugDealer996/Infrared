@@ -4,6 +4,8 @@
  * endpoint fails, the error is shown plainly with how to fix it.
  */
 
+import { buildLocalReport } from './local-report.js?v=20261204h';
+
 export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalies, getQuestion, sound }) {
   let running = false;
   const endpoints = Array.isArray(apiUrls) && apiUrls.length
@@ -76,6 +78,17 @@ export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalie
     await request;
 
     if (error || !blocks) {
+      const onStaticHost = /(^|\.)github\.io$/.test(location.hostname) || location.protocol === 'file:';
+      const networkFailure = Boolean(error && !error.status);
+
+      if (onStaticHost && networkFailure) {
+        blocks = buildLocalReport(payload);
+        await streamReport(blocks);
+        elements.status.textContent = 'LOCAL MODE — rule-based summary in your browser; no LLM was called.';
+        finish();
+        return;
+      }
+
       showError(describeFailure(error));
       finish();
       return;
