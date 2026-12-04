@@ -38,14 +38,16 @@ Open `http://localhost:8000`. Everything except **Run AI analysis** works locall
 The project is one Vercel app: static site + one serverless function. GitHub Pages alone will **not** run the AI function — use Vercel for the live demo.
 
 1. In [DeepSeek](https://platform.deepseek.com/) create an API key. Set a spend limit. **Use a new key** — never commit it.
-2. In Vercel → **Create New → Project** → import `BugDealer996/Infrared`.
-3. If Vercel asks for Root Directory, set it to the folder that contains `index.html` (the `web/` folder if you pushed the parent). `vercel.json` already sets output directory and the function.
+2. In Vercel → **Add New → Project** → import `BugDealer996/Infrared`.
+3. Import settings — **Root Directory: leave as default (`.`)**. `index.html` is at the repository root. Do **not** set `web/` (that folder only exists in the local workspace copy; the pushed repo has the files at root). Framework Preset: **Other**. Build Command: **empty**. Output Directory: **`.`** (`vercel.json` already declares it).
 4. Project → **Settings → Environment Variables** → add:
    ```
    DEEPSEEK_API_KEY = sk-...your key
    ```
-   (Never put this in code, `index.html`, or git.)
-5. Deploy. Open the Vercel URL. Scroll to **The intelligence**, type a question (or click `Use detected regions ↗`), press **Run AI analysis**.
+   Apply it to **Production** (and Preview if you want PR previews to work). Never put this in code, `index.html`, or git.
+5. Deploy. Open the **`.vercel.app` URL** — not the `github.io` one. Scroll to **The intelligence**, type a question (or click `Use detected regions ↗`), press **Run AI analysis**.
+
+GitHub Pages serves only static files, so the `bugdealer996.github.io/Infrared` URL will always return **HTTP 405** for the AI button. That is expected. Either use the Vercel URL as the demo link, or point GitHub Pages at the Vercel function with `window.THERMO_API_URL` (below).
 
 No `window.THERMO_API_URL` is needed when site and function share one Vercel domain — the frontend calls the same-origin `/api/report`.
 
@@ -65,7 +67,16 @@ curl -X POST https://your-project.vercel.app/api/report \
   -d '{"anomalies":[{"id":"A1","type":"Suspected seepage","delta":"-2.8 C"}],"prompt":"Is this active leakage?"}'
 ```
 
-A 200 with a `blocks` array means it is live. A 503 means `DEEPSEEK_API_KEY` is missing in Vercel.
+A 200 with a `blocks` array means it is live.
+
+### What the error codes mean
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `405` | Static host (GitHub Pages / plain `http.server`) — no API function | Use the Vercel URL, or set `window.THERMO_API_URL` to the Vercel function URL |
+| `503` | `DEEPSEEK_API_KEY` missing in Vercel | Add the env var in Vercel → Settings → Environment Variables, then redeploy |
+| `502` | DeepSeek rejected the request (bad key / no balance / upstream error) | Check the key and balance at platform.deepseek.com |
+| `500` | Function threw an exception | Check Vercel → Deployments → Functions → Runtime Logs |
 
 ## Notes on data
 
