@@ -148,10 +148,8 @@ export function createDetectStudio({ root, detector, sound }) {
         <span class="detect-result-top"><b>${r.id}</b><em>${label.en}</em></span>
         <span class="detect-result-cn">${label.cn}</span>
         <span class="detect-result-meta">
-          <span>MEAN <b>${r.meanTemp.toFixed(1)}°C</b></span>
-          <span>Δ <b>−${r.deltaTemp.toFixed(1)}°C</b></span>
-          <span>AREA <b>${(r.areaShare * 100).toFixed(1)}%</b></span>
-          <span>CONF <b>${r.confidence}%</b></span>
+          <span>${r.meanTemp.toFixed(1)}°C · −${r.deltaTemp.toFixed(1)}°</span>
+          <span>${(r.areaShare * 100).toFixed(1)}% · ${r.confidence}%</span>
         </span>`;
       card.addEventListener('click', () => selectRegion(r.id));
       results.appendChild(card);
