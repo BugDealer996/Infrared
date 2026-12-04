@@ -116,9 +116,8 @@ export function createReportRunner({ apiUrl, apiUrls, button, elements, anomalie
     const configured = window.THERMO_API_URL;
     return !configured || configured.startsWith('/');
   }
-}
 
-function showError(message) {
+  function showError(message) {
     elements.thinking.hidden = true;
     elements.typingCursor.hidden = true;
     elements.reportBody.replaceChildren();
