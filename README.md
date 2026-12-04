@@ -16,6 +16,11 @@ A scroll-driven editorial story for the drone thermal leak-inspection project, b
 
 Modules use native ES Modules. Every dependency is injected at construction time.
 
+## Live demo
+
+- **Vercel (AI works):** https://thermosight.vercel.app — static site + `/api/report` serverless function with `DEEPSEEK_API_KEY` configured.
+- GitHub Pages (https://bugdealer996.github.io/Infrared/) is a static preview only; the AI button returns HTTP 405 there. Use the Vercel URL for the demo.
+
 ## Run locally
 
 ```bash
