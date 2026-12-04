@@ -151,8 +151,6 @@
       <div class="detect-workbench">
         <!-- left rail: controls + findings -->
         <aside class="detect-rail">
-          <div class="rail-head"><span class="rail-live"></span> LOCAL ANALYSIS CONSOLE</div>
-
           <label class="detect-upload" id="detectDropzone">
             <input type="file" id="detectFile" accept="image/*" hidden>
             <span class="detect-upload-icon" aria-hidden="true">
@@ -179,20 +177,11 @@
             </div>
           </div>
 
-          <div class="detect-stats">
-            <div><span>REGIONS</span><b id="detectCount">0</b></div>
-            <div><span>BASELINE</span><b id="detectBaseline">—</b></div>
+          <div class="rail-section-title">
+            <span>FINDINGS <b id="detectCount">0</b> · <b id="detectBaseline">—</b></span>
+            <span id="detectStatus">Awaiting frame</span>
           </div>
-
-          <div class="rail-section-title">FINDINGS <span id="detectStatus">Awaiting frame</span></div>
           <div class="detect-results" id="detectResults"></div>
-
-          <div class="detect-legend">
-            <span><i style="--dot:#ff6a4d"></i>渗漏</span>
-            <span><i style="--dot:#ff3b30"></i>裂缝管涌</span>
-            <span><i style="--dot:#ffb020"></i>疑似渗漏</span>
-            <span><i style="--dot:#8c8794"></i>环境噪声</span>
-          </div>
         </aside>
 
         <!-- right: canvas -->
@@ -210,13 +199,18 @@
                 </span>
               </div>
               <b class="detect-empty-title">Awaiting thermal frame</b>
-              <p>Drop an image on the left — analysis runs entirely in your browser.</p>
-              <span class="detect-empty-badge">⌁ &nbsp; NO UPLOAD · PRIVATE BY DESIGN</span>
+              <p>Drop an image on the left. Analysis runs locally in your browser.</p>
+              <span class="detect-empty-badge">PRIVATE BY DESIGN · NOTHING UPLOADED</span>
             </div>
           </div>
           <div class="detect-foot">
-            <span><i class="foot-dot"></i> Pixel-derived detection · heuristic, not a trained model</span>
-            <span class="sim-note">engineer verification required</span>
+            <div class="detect-legend">
+              <span><i style="--dot:#ff6a4d"></i>Seepage</span>
+              <span><i style="--dot:#ff3b30"></i>Crack / piping</span>
+              <span><i style="--dot:#ffb020"></i>Moisture</span>
+              <span><i style="--dot:#8c8794"></i>Environmental</span>
+            </div>
+            <span class="sim-note">heuristic · engineer verification required</span>
           </div>
         </div>
       </div>
