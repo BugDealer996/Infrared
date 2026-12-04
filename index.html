@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261204c">
 </head>
 <body>
 
@@ -148,35 +148,79 @@
       <p>Drop in your own thermal image. The browser scans every pixel, finds zones colder than the frame baseline, and boxes each one with a defect label — seepage, crack/piping, or noise.</p>
     </div>
     <div class="detect-card reveal" id="detectStudio">
-      <div class="detect-toolbar">
-        <label class="detect-upload" id="detectDropzone">
-          <input type="file" id="detectFile" accept="image/*" hidden>
-          <span class="detect-upload-icon">↑</span>
-          <span><b>Upload thermal image</b><small>click or drag &amp; drop · JPG / PNG / WebP · max 20 MB</small></span>
-        </label>
-        <div class="detect-controls">
-          <label class="detect-sens">
-            <span>SENSITIVITY <b id="detectDeltaValue">0.9 °C</b></span>
-            <input type="range" id="detectDelta" min="0.3" max="3" step="0.1" value="0.9">
+      <div class="detect-workbench">
+        <!-- left rail: controls + findings -->
+        <aside class="detect-rail">
+          <div class="rail-head"><span class="rail-live"></span> LOCAL ANALYSIS CONSOLE</div>
+
+          <label class="detect-upload" id="detectDropzone">
+            <input type="file" id="detectFile" accept="image/*" hidden>
+            <span class="detect-upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            </span>
+            <span class="detect-upload-copy"><b>Drop a thermal frame</b><small>or click to browse · JPG / PNG / WebP · ≤ 20 MB</small></span>
           </label>
-          <button class="detect-btn" id="detectRerun" type="button">Re-scan</button>
-          <button class="detect-btn detect-btn-quiet" id="detectExport" type="button">Export JSON</button>
+
+          <div class="detect-controls">
+            <label class="detect-sens">
+              <span class="sens-label">COLD THRESHOLD <b id="detectDeltaValue">0.9 °C</b></span>
+              <input type="range" id="detectDelta" min="0.3" max="3" step="0.1" value="0.9">
+              <span class="sens-scale"><i>more sensitive</i><i>stricter</i></span>
+            </label>
+            <div class="detect-actions">
+              <button class="detect-btn" id="detectRerun" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+                Re-scan
+              </button>
+              <button class="detect-btn detect-btn-quiet" id="detectExport" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                Export
+              </button>
+            </div>
+          </div>
+
+          <div class="detect-stats">
+            <div><span>REGIONS</span><b id="detectCount">0</b></div>
+            <div><span>BASELINE</span><b id="detectBaseline">—</b></div>
+          </div>
+
+          <div class="rail-section-title">FINDINGS <span id="detectStatus">Awaiting frame</span></div>
+          <div class="detect-results" id="detectResults"></div>
+
+          <div class="detect-legend">
+            <span><i style="--dot:#ff6a4d"></i>渗漏</span>
+            <span><i style="--dot:#ff3b30"></i>裂缝管涌</span>
+            <span><i style="--dot:#ffb020"></i>疑似渗漏</span>
+            <span><i style="--dot:#8c8794"></i>环境噪声</span>
+          </div>
+        </aside>
+
+        <!-- right: canvas -->
+        <div class="detect-main">
+          <div class="detect-stage" id="detectStage">
+            <img id="detectImage" alt="Uploaded thermal frame with detected cold regions">
+            <div class="detect-overlay" id="detectOverlay"></div>
+            <div class="detect-empty" id="detectEmpty">
+              <div class="viewfinder" aria-hidden="true">
+                <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+                <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+                <span class="vf-grid"></span>
+                <span class="vf-core">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5v2m0 10v2M3 12h2m14 0h2"/></svg>
+                </span>
+              </div>
+              <b class="detect-empty-title">Awaiting thermal frame</b>
+              <p>Drop an image on the left — analysis runs entirely in your browser.</p>
+              <span class="detect-empty-badge">⌁ &nbsp; NO UPLOAD · PRIVATE BY DESIGN</span>
+            </div>
+          </div>
+          <div class="detect-foot">
+            <span><i class="foot-dot"></i> Pixel-derived detection · heuristic, not a trained model</span>
+            <span class="sim-note">engineer verification required</span>
+          </div>
         </div>
       </div>
-      <div class="detect-stage" id="detectStage">
-        <img id="detectImage" alt="Uploaded thermal frame with detected cold regions">
-        <div class="detect-overlay" id="detectOverlay"></div>
-        <div class="detect-empty" id="detectEmpty">
-          <div class="detect-empty-glyph">◫</div>
-          <p>Your image stays in this browser — nothing is uploaded to a server.</p>
-        </div>
-      </div>
-      <div class="detect-foot">
-        <div class="detect-summary"><i class="foot-dot"></i><b id="detectCount">0</b> regions · baseline <b id="detectBaseline">—</b></div>
-        <span class="sim-note" id="detectStatus">Waiting for an image.</span>
-      </div>
-      <div class="detect-results" id="detectResults"></div>
-      <p class="detect-disclaimer">Rule-based detection on palette-derived temperatures from rendered pixels — not a trained YOLO model, not raw radiometric data. Findings require engineer verification.</p>
+      <p class="detect-disclaimer">Temperatures are estimated by inverting the rendered thermal palette — not decoded radiometric data. Bounding boxes come from connected cold-region analysis of your uploaded pixels.</p>
     </div>
   </section>
 
