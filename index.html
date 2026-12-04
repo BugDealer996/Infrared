@@ -285,6 +285,13 @@
   <a href="#top">Back to top ↑</a>
 </footer>
 
-<script type="module" src="js/main.js?v=20261204d"></script>
+<script>
+  // GitHub Pages is static: point the AI button at the Vercel function.
+  // On Vercel itself we keep the same-origin default (/api/report).
+  if (location.hostname.endsWith('github.io') || location.protocol === 'file:') {
+    window.THERMO_API_URL = 'https://thermosight.vercel.app/api/report';
+  }
+</script>
+<script type="module" src="js/main.js?v=20261204e"></script>
 </body>
 </html>
